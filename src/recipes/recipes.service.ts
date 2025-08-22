@@ -39,4 +39,25 @@ export class RecipesService {
     }
     return this.prisma.recipe.delete({ where: { id } });
   }
+
+  async rateRecipe(id: number, rating: 1 | 2 | 3 | 4 | 5): Promise<Recipe> {
+    const recipe = await this.prisma.recipe.findUnique({ where: { id } });
+    if (!recipe) {
+      throw new NotFoundException('Recipe not found');
+    }
+
+    return this.prisma.recipe.update({
+      where: { id },
+      data: { rating },
+    });
+  }
+
+  async searchByTitle(userId: number, query: string): Promise<Recipe[]> {
+    return this.prisma.recipe.findMany({
+      where: {
+        userId,
+        title: { contains: query, mode: 'insensitive' },
+      },
+    });
+  }
 }

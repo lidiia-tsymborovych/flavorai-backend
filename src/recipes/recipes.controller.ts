@@ -8,6 +8,7 @@ import {
   Delete,
   UseGuards,
   Req,
+  Query,
 } from '@nestjs/common';
 import { RecipesService } from './recipes.service';
 import { CreateRecipeDto } from './create-recipe.dto';
@@ -30,8 +31,25 @@ export class RecipesController {
     return this.recipesService.create(userId, dto);
   }
 
+  @Post(':id/rate')
+  rate(@Param('id') id: string, @Body('rating') rating: number) {
+    return this.recipesService.rateRecipe(+id, rating as 1 | 2 | 3 | 4 | 5);
+  }
+
   @Get()
   findAll(@Req() req: JwtRequest) {
+    const userId = req.user.sub;
+    return this.recipesService.findByUser(userId);
+  }
+
+  @Get('search')
+  search(@Req() req: JwtRequest, @Query('q') query: string) {
+    const userId = req.user.sub;
+    return this.recipesService.searchByTitle(userId, query);
+  }
+
+  @Get('my')
+  findMyRecipes(@Req() req: JwtRequest) {
     const userId = req.user.sub;
     return this.recipesService.findByUser(userId);
   }
